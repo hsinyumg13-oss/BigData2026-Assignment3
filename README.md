@@ -8,13 +8,14 @@ Metric: Quadratic Weighted Kappa (QWK)
 
 | Ver. | Description | 5-fold CV QWK | Public LB | Reproduce with |
 |---|---|---|---|---|
-| v1 | LightGBM regression, Nelder-Mead QWK cut-points | 0.4183 | 0.4392 | `python asg3_pipeline.py --final v1` |
-| v2 | 5 seeds x 5 folds bagging, Nelder-Mead cut-points | 0.4178 | 0.4375 | `python asg3_pipeline.py --final v2` |
-| **v4** | v2 + coordinate-ascent QWK cut-points | **0.4243** | **0.4459** | `python asg3_pipeline.py --final v4` |
-| **v5** | Average of 8 models + coordinate-ascent cut-points | **0.4243** | **0.4459** | `python asg3_ensemble.py` |
+| v1 | LightGBM regression, Nelder-Mead QWK cut-points | 0.4183 | 0.4392 | `python run_v1.py` |
+| v2 | 5 seeds x 5 folds bagging, Nelder-Mead cut-points | 0.4178 | 0.4375 | `python run_v2.py` |
+| v3 | Average of LightGBM + RandomForest + Ridge, Nelder-Mead cut-points (exploratory) | 0.4190 | 0.4364 | `python run_v3.py` |
+| **v4** | v2 + coordinate-ascent QWK cut-points | **0.4243** | **0.4459** | `python run_v4.py` |
+| **v5** | Average of 8 models + coordinate-ascent cut-points | **0.4243** | **0.4459** | `python run_v5.py` |
 
-v4 and v5 are the two final submissions. Every file above is reproduced bit-for-bit (MD5 checked) by the listed command.
-(v3, an exploratory LightGBM + RandomForest + Ridge average, public 0.4364, is not part of the final solution.)
+v4 and v5 are the two final submissions. Every submitted file above (v1-v5) is reproduced bit-for-bit (MD5 checked) by the listed command.
+v3 was an exploratory blend; it did not improve the public score and is not part of the final solution.
 
 ## Setup
 
@@ -28,9 +29,12 @@ Download `train.csv`, `test.csv` and `sample_submission.csv` from the competitio
 ## Usage
 
 ```bash
-# Kaggle submissions -> ./outputs/submission_113701031_<ver>.csv
-python asg3_pipeline.py --data ./data --out ./outputs --final v4   # also v1 / v2
-python asg3_ensemble.py --data ./data --out ./outputs              # v5, also writes outputs/ensemble_oof.npz
+# Kaggle submissions -> ./outputs/submission_113701031_<ver>.csv  (one entry script per submitted version)
+python run_v1.py --data ./data --out ./outputs
+python run_v2.py --data ./data --out ./outputs
+python run_v3.py --data ./data --out ./outputs   # exploratory
+python run_v4.py --data ./data --out ./outputs   # FINAL
+python run_v5.py --data ./data --out ./outputs   # FINAL, also writes outputs/ensemble_oof.npz
 
 # Every number in Table 1 and every figure of the report (needs outputs/ensemble_oof.npz from the line above)
 python asg3_report_figs.py --data ./data --ens ./outputs/ensemble_oof.npz --out ./report_figs
@@ -50,11 +54,16 @@ python experiments/exp_graph_stream.py stream    # Hoeffding Adaptive Tree (stre
 
 | File | Purpose |
 |---|---|
-| `asg3_pipeline.py` | EDA figures, ablation, LightGBM + QWK cut-points, SHAP figures; submissions v1 / v2 / v4 |
-| `asg3_ensemble.py` | 8-model average (LightGBM, ordinal LightGBM, XGBoost, CatBoost, RandomForest, HistGB, EBM, Ridge) + coordinate-ascent cut-points; submission v5 |
+| `run_v1.py` ... `run_v5.py` | One entry script per Kaggle submission (v4 and v5 are final) |
+| `asg3_pipeline.py` | Shared LightGBM code behind v1 / v2 / v4: EDA figures, QWK cut-points, seed bagging, SHAP figures |
+| `asg3_ensemble.py` | Shared 8-model code behind v5 (LightGBM, ordinal LightGBM, XGBoost, CatBoost, RandomForest, HistGB, EBM, Ridge) |
+| `run_v3.py` | Self-contained code for the exploratory v3 blend (LightGBM + RandomForest + Ridge) |
 | `asg3_report_figs.py` | Reproduces Table 1 and Figures 1, 2b, 3, 4a-c of the report |
 | `fig_framework.py` | Draws Figure 2a |
 | `experiments/` | Additional experiments reported in Appendix A1 |
+
+v1, v2 and v4 share one code file on purpose: they differ only in seed bagging and the cut-point optimiser,
+so keeping one implementation guarantees that each version changes exactly one design element (see the ablation in the report).
 
 ## Method in one paragraph
 
