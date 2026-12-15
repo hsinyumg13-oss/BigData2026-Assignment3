@@ -61,7 +61,7 @@ ax.axvline(base, color="#888", ls="--", lw=1, zorder=0); ax.axvline(cur, color="
 ax.text(cur + 0.01, len(names) + 0.7, f"f(x) = {cur:.3f}", ha="left", fontsize=13, fontweight="bold")
 lo = min(base, cur, base + min(0, min(np.cumsum(contrib)))); hi = max(base, cur, base + max(np.cumsum(contrib)))
 ax.set_xlim(lo - 0.06, hi + 0.3); ax.set_ylim(0.3, len(names) + 1.2)
-ax.set_xlabel("predicted quality score"); ax.set_title(f"(d) Error case: wine #{i} (true 8, predicted {full_cls[i]})", fontsize=13, pad=4)
+ax.set_xlabel("predicted quality score"); ax.set_title(f"(d) Wine #{i}: true 8, predicted {full_cls[i]}", fontsize=13, pad=4)
 plt.tight_layout(); plt.savefig("report_figs/fig4d_error.png", dpi=250, bbox_inches="tight"); plt.close()
 info = {"row": i, "true": 8, "pred_class": int(full_cls[i]), "oof_class": int(oof_cls[i]), "score": round(float(cur), 3), "base": round(base, 3),
         "features": {F[j]: float(X.iloc[i, j]) for j in range(len(F))}, "shap": {F[j]: round(float(vals[j]), 3) for j in order},

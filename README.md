@@ -19,7 +19,7 @@ Each submitted version has its own entry script. **v4 and v5 are the two final s
 Every submitted file (v1-v5) is reproduced bit-for-bit (MD5 checked) by its script.
 
 \* Cut-points are fitted and scored on the same out-of-fold predictions, so these CV values are slightly optimistic.
-With cross-fitted cut-points the 8-model average scores 0.4220 (report, Appendix A5; `experiments/exp_nested_eval.py`).
+With cross-fitted cut-points the 8-model average scores 0.4220 (report, Section A5; `experiments/exp_nested_eval.py`).
 Leaderboard scores are not affected: test labels are never used.
 
 ## Setup
@@ -44,9 +44,9 @@ python run_v5.py --data ./data --out ./outputs      # final; also writes outputs
 # 2. Report tables and figures -> ./report_figs  (run after step 1)
 python asg3_report_figs.py --data ./data --ens ./outputs/ensemble_oof.npz --out ./report_figs
 python fig_framework.py
-python fig4_explain.py
+python fig4_explain.py                              # Figures 4a-d
 
-# 3. Additional experiments (report Appendix A)
+# 3. Additional experiments (report Section A: Additional Experiments & Analysis)
 python experiments/exp_tree_boost_rf.py tree        # cost-complexity pruned tree, depth-limited trees, bagging
 python experiments/exp_tree_boost_rf.py boost       # AdaBoost, sklearn GradientBoosting
 python experiments/exp_tree_boost_rf.py rf          # RandomForest grid, ExtraTrees
@@ -70,10 +70,10 @@ python experiments/exp_nested_eval.py               # nested early stopping, cro
 | `asg3_ensemble.py` | Shared code behind v5: LightGBM, ordinal LightGBM, XGBoost, CatBoost, RandomForest, HistGB, EBM, Ridge |
 | `asg3_report_figs.py` | Report Table 1 (OOF-fitted and cross-fitted QWK) and Figures 1, 2b, 3; writes `report_numbers.json` |
 | `fig_framework.py` | Report Figure 2a (framework diagram) |
-| `fig4_explain.py` | Report Figures 4a-c and the Appendix A6 error-case figure |
-| `experiments/exp_tree_boost_rf.py` | Appendix A1: pruned / depth-limited trees, bagging, AdaBoost, GradientBoosting, RandomForest, ExtraTrees |
-| `experiments/exp_graph_stream.py` | Appendix A1: kNN-graph features, Louvain communities, Label Spreading, Hoeffding tree |
-| `experiments/exp_nested_eval.py` | Appendix A2, A5, A7: nested early stopping, cross-fitted cut-points, member contributions, kNN distance check |
+| `fig4_explain.py` | Report Figures 4a-d (pruned tree, SHAP beeswarm, waterfalls of the two case studies) |
+| `experiments/exp_tree_boost_rf.py` | Section A1: pruned / depth-limited trees, bagging, AdaBoost, GradientBoosting, RandomForest, ExtraTrees |
+| `experiments/exp_graph_stream.py` | Section A1: kNN-graph features, Louvain communities, Label Spreading, Hoeffding tree |
+| `experiments/exp_nested_eval.py` | Section A2, A5, A6: nested early stopping, cross-fitted cut-points, member contributions, kNN distance check |
 | `requirements.txt` | Exact package versions |
 
 v1, v2 and v4 share one code file on purpose: they differ only in seed bagging and the cut-point optimiser,
@@ -85,10 +85,10 @@ so one implementation guarantees that each version changes exactly one design el
 |---|---|
 | Figure 1 (data overview), Table 1 (ablation), Figure 2b (trade-off), Figure 3 (cut-points) | `asg3_report_figs.py` |
 | Figure 2a (framework) | `fig_framework.py` |
-| Figures 4a-c (pruned tree, SHAP), the wine #0 case study and the Appendix A6 error case | `fig4_explain.py` |
-| Appendix A1 | `experiments/exp_tree_boost_rf.py`, `experiments/exp_graph_stream.py`, `asg3_ensemble.py` |
-| Table 1 cross-fitted column (tree row), Appendix A2, A5 and A7 | `experiments/exp_nested_eval.py` |
-| Appendix A4 (submissions) | `run_v1.py` ... `run_v5.py` |
+| Figures 4a-d (pruned tree, SHAP, both case studies of Question 4) | `fig4_explain.py` |
+| Section A1 | `experiments/exp_tree_boost_rf.py`, `experiments/exp_graph_stream.py`, `asg3_ensemble.py` |
+| Table 1 cross-fitted column (tree row), Section A2, A5 and A6 | `experiments/exp_nested_eval.py` |
+| Section A4 (submissions) | `run_v1.py` ... `run_v5.py` |
 
 ## Method in one paragraph
 
