@@ -60,7 +60,7 @@ python experiments/exp_nested_eval.py            # Appendix A2/A5: nested early 
 | `asg3_pipeline.py` | Shared LightGBM code behind v1 / v2 / v4: EDA figures, QWK cut-points, seed bagging, SHAP figures |
 | `asg3_ensemble.py` | Shared 8-model code behind v5 (LightGBM, ordinal LightGBM, XGBoost, CatBoost, RandomForest, HistGB, EBM, Ridge) |
 | `run_v3.py` | Self-contained code for the exploratory v3 blend (LightGBM + RandomForest + Ridge) |
-| `asg3_report_figs.py` | Reproduces Table 1 and Figures 1, 2b, 3, 4a-c of the report |
+| `asg3_report_figs.py` | Reproduces Table 1 and Figures 1, 2b, 3 of the report (and `report_numbers.json`, needed by `fig4_explain.py`) |
 | `fig_framework.py` | Draws Figure 2a |
 | `fig4_explain.py` | Draws Figures 4a-c (pruned tree, SHAP beeswarm, SHAP waterfall of wine #0) |
 | `experiments/` | Additional experiments reported in Appendix A1, A2 and A5 |
