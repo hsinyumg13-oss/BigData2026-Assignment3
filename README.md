@@ -39,6 +39,7 @@ python run_v5.py --data ./data --out ./outputs   # FINAL, also writes outputs/en
 # Every number in Table 1 and every figure of the report (needs outputs/ensemble_oof.npz from the line above)
 python asg3_report_figs.py --data ./data --ens ./outputs/ensemble_oof.npz --out ./report_figs
 python fig_framework.py                                            # Figure 2a (framework diagram)
+python fig4_explain.py                                             # Figures 4a-c (final versions used in the report)
 
 # Appendix A1 experiments (run from the repository root)
 python experiments/exp_tree_boost_rf.py tree     # cost-complexity pruned tree, depth-limited trees, bagging
@@ -48,6 +49,7 @@ python experiments/exp_graph_stream.py knnfeat   # kNN-graph neighbour-label fea
 python experiments/exp_graph_stream.py community # Louvain communities as features
 python experiments/exp_graph_stream.py spread    # Label Spreading on a kNN graph
 python experiments/exp_graph_stream.py stream    # Hoeffding Adaptive Tree (stream mining)
+python experiments/exp_nested_eval.py            # Appendix A2/A5: nested early stopping, cross-fitted cut-points, kNN distance check
 ```
 
 ## Files
@@ -60,7 +62,8 @@ python experiments/exp_graph_stream.py stream    # Hoeffding Adaptive Tree (stre
 | `run_v3.py` | Self-contained code for the exploratory v3 blend (LightGBM + RandomForest + Ridge) |
 | `asg3_report_figs.py` | Reproduces Table 1 and Figures 1, 2b, 3, 4a-c of the report |
 | `fig_framework.py` | Draws Figure 2a |
-| `experiments/` | Additional experiments reported in Appendix A1 |
+| `fig4_explain.py` | Draws Figures 4a-c (pruned tree, SHAP beeswarm, SHAP waterfall of wine #0) |
+| `experiments/` | Additional experiments reported in Appendix A1, A2 and A5 |
 
 v1, v2 and v4 share one code file on purpose: they differ only in seed bagging and the cut-point optimiser,
 so keeping one implementation guarantees that each version changes exactly one design element (see the ablation in the report).
