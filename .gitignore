@@ -1,0 +1,7 @@
+data/
+outputs/
+report_figs/
+zoo/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
