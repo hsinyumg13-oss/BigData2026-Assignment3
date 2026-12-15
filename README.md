@@ -19,7 +19,7 @@ Each submitted version has its own entry script. **v4 and v5 are the two final s
 Every submitted file (v1-v5) is reproduced bit-for-bit (MD5 checked) by its script.
 
 \* Cut-points are fitted and scored on the same out-of-fold predictions, so these CV values are slightly optimistic.
-With cross-fitted cut-points the 8-model average scores 0.4220 (report, Section A5; `experiments/exp_nested_eval.py`).
+With cross-fitted cut-points the 8-model average scores 0.4220; a fully nested check of single-seed LightGBM gives 0.4183 (report, Section A5; `experiments/exp_nested_eval.py`, `experiments/exp_full_nested.py`).
 Leaderboard scores are not affected: test labels are never used.
 
 ## Setup
@@ -55,6 +55,7 @@ python experiments/exp_graph_stream.py community    # Louvain communities as fea
 python experiments/exp_graph_stream.py spread       # Label Spreading on a kNN graph
 python experiments/exp_graph_stream.py stream       # Hoeffding Adaptive Tree (stream mining)
 python experiments/exp_nested_eval.py               # nested early stopping, cross-fitted cut-points, member contributions (run after step 2)
+python experiments/exp_full_nested.py               # fully nested evaluation: models, early stopping and cut-points never see the scored fold
 ```
 
 ## Files
@@ -73,6 +74,7 @@ python experiments/exp_nested_eval.py               # nested early stopping, cro
 | `fig4_explain.py` | Report Figures 4a-d (pruned tree, SHAP beeswarm, waterfalls of the two case studies) |
 | `experiments/exp_tree_boost_rf.py` | Section A1: pruned / depth-limited trees, bagging, AdaBoost, GradientBoosting, RandomForest, ExtraTrees |
 | `experiments/exp_graph_stream.py` | Section A1: kNN-graph features, Louvain communities, Label Spreading, Hoeffding tree |
+| `experiments/exp_full_nested.py` | Section A5 (iii): fully nested evaluation of LightGBM (both cut-point optimisers) and the pruned tree |
 | `experiments/exp_nested_eval.py` | Section A2, A5, A6: nested early stopping, cross-fitted cut-points, member contributions, kNN distance check |
 | `requirements.txt` | Exact package versions |
 
