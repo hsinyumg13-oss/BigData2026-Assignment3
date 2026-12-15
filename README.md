@@ -4,18 +4,23 @@ Student ID / Kaggle team: **113701031**
 Competition: [nycu-big-data-2026-fall-assignment-3](https://www.kaggle.com/competitions/nycu-big-data-2026-fall-assignment-3)
 Metric: Quadratic Weighted Kappa (QWK)
 
-## Results
+## Kaggle submissions
 
-| Ver. | Description | 5-fold CV QWK | Public LB | Reproduce with |
+Each submitted version has its own entry script. **v4 and v5 are the two final submissions.**
+
+| Ver. | Script | Method | 5-fold CV QWK* | Public LB |
 |---|---|---|---|---|
-| v1 | LightGBM regression, Nelder-Mead QWK cut-points | 0.4183 | 0.4392 | `python run_v1.py` |
-| v2 | 5 seeds x 5 folds bagging, Nelder-Mead cut-points | 0.4178 | 0.4375 | `python run_v2.py` |
-| v3 | Average of LightGBM + RandomForest + Ridge, Nelder-Mead cut-points (exploratory) | 0.4190 | 0.4364 | `python run_v3.py` |
-| **v4** | v2 + coordinate-ascent QWK cut-points | **0.4243** | **0.4459** | `python run_v4.py` |
-| **v5** | Average of 8 models + coordinate-ascent cut-points | **0.4243** | **0.4459** | `python run_v5.py` |
+| v1 | `run_v1.py` | LightGBM regression + Nelder-Mead QWK cut-points | 0.4183 | 0.4392 |
+| v2 | `run_v2.py` | LightGBM, 5 seeds x 5 folds bagging + Nelder-Mead cut-points | 0.4178 | 0.4375 |
+| v3 | `run_v3.py` | Average of LightGBM + RandomForest + Ridge + Nelder-Mead cut-points (exploratory, not final) | 0.4190 | 0.4364 |
+| **v4** | `run_v4.py` | LightGBM, 5 seeds x 5 folds bagging + coordinate-ascent QWK cut-points | **0.4243** | **0.4459** |
+| **v5** | `run_v5.py` | Average of 8 models + coordinate-ascent QWK cut-points | **0.4243** | **0.4459** |
 
-v4 and v5 are the two final submissions. Every submitted file above (v1-v5) is reproduced bit-for-bit (MD5 checked) by the listed command.
-v3 was an exploratory blend; it did not improve the public score and is not part of the final solution.
+Every submitted file (v1-v5) is reproduced bit-for-bit (MD5 checked) by its script.
+
+\* Cut-points are fitted and scored on the same out-of-fold predictions, so these CV values are slightly optimistic.
+With cross-fitted cut-points the 8-model average scores 0.4220 (report, Appendix A5; `experiments/exp_nested_eval.py`).
+Leaderboard scores are not affected: test labels are never used.
 
 ## Setup
 
@@ -23,56 +28,73 @@ v3 was an exploratory blend; it did not improve the public score and is not part
 pip install -r requirements.txt          # tested with Python 3.13
 ```
 
-Download `train.csv`, `test.csv` and `sample_submission.csv` from the competition's Data tab and place them in `./data/`
-(the data is not included in this repository, following the competition rules).
+Download `train.csv`, `test.csv` and `sample_submission.csv` from the competition's Data tab and place them in `./data/`.
+The data is not included in this repository, following the competition rules.
 
-## Usage
+## How to run (from the repository root)
 
 ```bash
-# Kaggle submissions -> ./outputs/submission_113701031_<ver>.csv  (one entry script per submitted version)
+# 1. Kaggle submissions -> ./outputs/submission_113701031_<ver>.csv
 python run_v1.py --data ./data --out ./outputs
 python run_v2.py --data ./data --out ./outputs
-python run_v3.py --data ./data --out ./outputs   # exploratory
-python run_v4.py --data ./data --out ./outputs   # FINAL
-python run_v5.py --data ./data --out ./outputs   # FINAL, also writes outputs/ensemble_oof.npz
+python run_v3.py --data ./data --out ./outputs
+python run_v4.py --data ./data --out ./outputs      # final
+python run_v5.py --data ./data --out ./outputs      # final; also writes outputs/ensemble_oof.npz
 
-# Every number in Table 1 and every figure of the report (needs outputs/ensemble_oof.npz from the line above)
+# 2. Report tables and figures -> ./report_figs  (run after step 1)
 python asg3_report_figs.py --data ./data --ens ./outputs/ensemble_oof.npz --out ./report_figs
-python fig_framework.py                                            # Figure 2a (framework diagram)
-python fig4_explain.py                                             # Figures 4a-c (final versions used in the report)
+python fig_framework.py
+python fig4_explain.py
 
-# Appendix A1 experiments (run from the repository root)
-python experiments/exp_tree_boost_rf.py tree     # cost-complexity pruned tree, depth-limited trees, bagging
-python experiments/exp_tree_boost_rf.py boost    # AdaBoost, sklearn GradientBoosting
-python experiments/exp_tree_boost_rf.py rf       # RandomForest grid, ExtraTrees
-python experiments/exp_graph_stream.py knnfeat   # kNN-graph neighbour-label features
-python experiments/exp_graph_stream.py community # Louvain communities as features
-python experiments/exp_graph_stream.py spread    # Label Spreading on a kNN graph
-python experiments/exp_graph_stream.py stream    # Hoeffding Adaptive Tree (stream mining)
-python experiments/exp_nested_eval.py            # Appendix A2/A5: nested early stopping, cross-fitted cut-points, kNN distance check
+# 3. Additional experiments (report Appendix A)
+python experiments/exp_tree_boost_rf.py tree        # cost-complexity pruned tree, depth-limited trees, bagging
+python experiments/exp_tree_boost_rf.py boost       # AdaBoost, sklearn GradientBoosting
+python experiments/exp_tree_boost_rf.py rf          # RandomForest grid, ExtraTrees
+python experiments/exp_graph_stream.py knnfeat      # kNN-graph neighbour-label features
+python experiments/exp_graph_stream.py community    # Louvain communities as features
+python experiments/exp_graph_stream.py spread       # Label Spreading on a kNN graph
+python experiments/exp_graph_stream.py stream       # Hoeffding Adaptive Tree (stream mining)
+python experiments/exp_nested_eval.py               # nested early stopping, cross-fitted cut-points, member contributions (run after step 2)
 ```
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `run_v1.py` ... `run_v5.py` | One entry script per Kaggle submission (v4 and v5 are final) |
-| `asg3_pipeline.py` | Shared LightGBM code behind v1 / v2 / v4: EDA figures, QWK cut-points, seed bagging, SHAP figures |
-| `asg3_ensemble.py` | Shared 8-model code behind v5 (LightGBM, ordinal LightGBM, XGBoost, CatBoost, RandomForest, HistGB, EBM, Ridge) |
-| `run_v3.py` | Self-contained code for the exploratory v3 blend (LightGBM + RandomForest + Ridge) |
-| `asg3_report_figs.py` | Reproduces Table 1 and Figures 1, 2b, 3 of the report (and `report_numbers.json`, needed by `fig4_explain.py`) |
-| `fig_framework.py` | Draws Figure 2a |
-| `fig4_explain.py` | Draws Figures 4a-c (pruned tree, SHAP beeswarm, SHAP waterfall of wine #0) |
-| `experiments/` | Additional experiments reported in Appendix A1, A2 and A5 |
+| `run_v1.py` | Creates submission v1 (calls `asg3_pipeline.py` with `--final v1`) |
+| `run_v2.py` | Creates submission v2 (calls `asg3_pipeline.py` with `--final v2`) |
+| `run_v3.py` | Creates submission v3; self-contained code for the LightGBM + RandomForest + Ridge blend |
+| `run_v4.py` | Creates final submission v4 (calls `asg3_pipeline.py` with `--final v4`) |
+| `run_v5.py` | Creates final submission v5 (calls `asg3_ensemble.py`) |
+| `asg3_pipeline.py` | Shared LightGBM code behind v1, v2 and v4: QWK cut-points, seed bagging, EDA and SHAP figures |
+| `asg3_ensemble.py` | Shared code behind v5: LightGBM, ordinal LightGBM, XGBoost, CatBoost, RandomForest, HistGB, EBM, Ridge |
+| `asg3_report_figs.py` | Report Table 1 (OOF-fitted and cross-fitted QWK) and Figures 1, 2b, 3; writes `report_numbers.json` |
+| `fig_framework.py` | Report Figure 2a (framework diagram) |
+| `fig4_explain.py` | Report Figures 4a-c and the Appendix A6 error-case figure |
+| `experiments/exp_tree_boost_rf.py` | Appendix A1: pruned / depth-limited trees, bagging, AdaBoost, GradientBoosting, RandomForest, ExtraTrees |
+| `experiments/exp_graph_stream.py` | Appendix A1: kNN-graph features, Louvain communities, Label Spreading, Hoeffding tree |
+| `experiments/exp_nested_eval.py` | Appendix A2, A5, A7: nested early stopping, cross-fitted cut-points, member contributions, kNN distance check |
+| `requirements.txt` | Exact package versions |
 
 v1, v2 and v4 share one code file on purpose: they differ only in seed bagging and the cut-point optimiser,
-so keeping one implementation guarantees that each version changes exactly one design element (see the ablation in the report).
+so one implementation guarantees that each version changes exactly one design element (see the ablation in the report).
+
+## Report items and the code that produces them
+
+| Report item | Produced by |
+|---|---|
+| Figure 1 (data overview), Table 1 (ablation), Figure 2b (trade-off), Figure 3 (cut-points) | `asg3_report_figs.py` |
+| Figure 2a (framework) | `fig_framework.py` |
+| Figures 4a-c (pruned tree, SHAP), the wine #0 case study and the Appendix A6 error case | `fig4_explain.py` |
+| Appendix A1 | `experiments/exp_tree_boost_rf.py`, `experiments/exp_graph_stream.py`, `asg3_ensemble.py` |
+| Table 1 cross-fitted column (tree row), Appendix A2, A5 and A7 | `experiments/exp_nested_eval.py` |
+| Appendix A4 (submissions) | `run_v1.py` ... `run_v5.py` |
 
 ## Method in one paragraph
 
-Quality is predicted as a continuous score by shallow, regularised regressors trained with stratified 5-fold CV;
+Quality is predicted as a continuous score by regularised regressors trained with stratified 5-fold CV;
 the out-of-fold scores are converted into classes 3-8 with five cut-points chosen to maximise QWK
 (Nelder-Mead start, then coordinate ascent). Fixing the cut-point optimiser, which Nelder-Mead had left in a local optimum
 that never predicted class 8, was the single largest improvement (+0.0067 public).
-Predictions are explained post-hoc with TreeSHAP and cross-checked with an intrinsic 6-leaf cost-complexity-pruned tree,
-which reaches 99.3 % of the best CV score using only alcohol and pH.
+Predictions are explained post-hoc with TreeSHAP on the LightGBM member and cross-checked with an intrinsic 6-leaf
+cost-complexity-pruned tree, which reaches 99.2 % of the best CV score using only alcohol and pH.

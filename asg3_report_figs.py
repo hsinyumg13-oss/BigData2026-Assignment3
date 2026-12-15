@@ -82,7 +82,17 @@ rows = [
     ("Post-hoc", "  + 3-seed bagging, coord.-ascent thresholds (v4*)", qwk(y, apply_cuts(s_lgb, fit_cuts(s_lgb, y))), 0.4459),
     ("Post-hoc", "  + average of 8 models (v5)", qwk(y, apply_cuts(s_avg, fit_cuts(s_avg, y))), 0.4459),
 ]
+# cross-fitted QWK: cut-points fitted on the OOF scores of four folds, applied to the fifth (no label reuse)
+fid = np.zeros(len(y), int)
+for k, (_, va) in enumerate(folds): fid[va] = k
+def crossfit(sc, fitter):
+    p = np.zeros(len(y), int)
+    for k in range(5): p[fid == k] = apply_cuts(sc[fid == k], fitter(sc[fid != k], y[fid != k]))
+    return qwk(y, p)
+xf = [rows[0][2], crossfit(o_ridge, fit_cuts), crossfit(o_tree, fit_cuts), crossfit(E["oof_ebm"], fit_cuts), rows[4][2], rows[5][2],
+      crossfit(o_lgb1, nm_cuts), crossfit(o_fe, nm_cuts), crossfit(s_lgb, fit_cuts), crossfit(s_avg, fit_cuts)]
 abl = pd.DataFrame(rows, columns=["family", "setting", "cv_qwk", "public"]); abl["cv_qwk"] = abl.cv_qwk.round(4)
+abl.insert(3, "crossfit_qwk", np.round(xf, 4))
 abl.to_csv(f"{a.out}/ablation_report.csv", index=False); print(abl.to_string(index=False)); R["ablation"] = abl.to_dict("records")
 R["tree"] = {"ccp_alpha": ALPHA, "leaves": int(gs.best_estimator_.get_n_leaves()), "depth": int(gs.best_estimator_.get_depth())}
 
